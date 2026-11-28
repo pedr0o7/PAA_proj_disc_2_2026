@@ -607,6 +607,20 @@ Sistema Operacional: Windows 11
 | **Ambiente virtual** | `.venv/` | `1,34 GiB` | 128 pacotes (Python 3.12 + OpenVINO + PyTorch) |
 | **Total persistente no workspace** | — | **`~38,0 GiB`** | Após `--limpar-parquets`; durante a coleta são necessários `~6 GB` temporários adicionais em `dados/cache_gutenberg/` |
 
+### Consumo de Memória RAM Medido (8 GB vs. 16 GB)
+
+Medição real no Windows via `GetProcessMemoryInfo` executando carga + 1 consulta completa sobre `--indice-completo` (`"Who is Captain Ahab in Moby Dick?"`, `HF_HUB_OFFLINE=1`):
+
+| Modo de execução | Pico RAM Física (`PeakWS`) | RAM Estacionária (`CurWS`) | Pico Commit Privado | Tempo total (carga + query) |
+|---|---:|---:|---:|---:|
+| **`--sem-llm`** (`openvino/GPU`) | **0,93 GiB** | 0,91 GiB | 1,29 GiB | 9,4 s |
+| **`SmolLM2-1.7B` `openvino/GPU (int4)`** | **3,32 GiB** | 2,30 GiB | 3,53 GiB | 34,6 s |
+| **`Qwen2.5-1.5B` `openvino/GPU (int8)`** | **4,27 GiB** | 2,95 GiB | 4,53 GiB | 40,5 s |
+| **`Qwen2.5-1.5B` `openvino/CPU (int8)`** | **4,29 GiB** | 4,29 GiB | 3,28 GiB | 27,3 s |
+
+- **Notebooks com 16 GB de RAM** (ex.: `i5-13420H` + Intel UHD, ~10–12 GB livres): rodam **todos os modos com folga absoluta** (pico máximo medido de `4,29 GiB` / `4,53 GiB` de commit).
+- **Notebooks com 8 GB de RAM** (~4,0–4,8 GB livres no Windows 11): rodam `--sem-llm` (`0,93 GiB`) e `openvino/GPU (int4)` (`3,32 GiB`) com tranquilidade; também suportam `Qwen2.5-1.5B openvino/CPU (int8)` (`3,28 GiB` de commit) **desde que usando a pasta IR pré-exportada do Drive** e com poucos programas abertos. Já `torch/CPU (fp32)` (~6,8 GB só de pesos) e a conversão local via `uv run` são inviáveis em 8 GB por causarem *swap* severo ou OOM.
+
 ### O que é Possível Fazer
 
 #### ✅ **Viável e Implementado no Hardware do Grupo:**

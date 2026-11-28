@@ -151,6 +151,8 @@ Com o cache no lugar, o sistema pula a exportação e permite execução 100% of
 - **CPU AMD ou ARM (ex.: Apple Silicon):** também reutiliza a mesma pasta pronta em CPU, mas exige definir `LLM_BACKEND=openvino` (e opcionalmente `DISPOSITIVO_IA=CPU`) no `.env`, pois o modo `auto` só seleciona `openvino` automaticamente em CPUs Intel.
 - **GPUs NVIDIA (CUDA) e AMD (ROCm/DirectML):** o plugin `GPU` do OpenVINO não acelera nessas placas; para aceleração em GPU NVIDIA ou AMD, use `torch` (CUDA) ou `onnx` (DirectML/ROCm), que não leem a pasta `ov_*` (ainda sendo possível usar a pasta `ov_*` em CPU com `LLM_BACKEND=openvino` e `DISPOSITIVO_IA=CPU`).
 
+> **Requisitos de RAM medidos:** em **16 GB de RAM**, todos os modos rodam com folga (pico de `4,27–4,53 GiB` em `Qwen2.5-1.5B int8`). Em **8 GB de RAM**, usar a pasta IR pronta do Drive evita a conversão pesada via `uv` e viabiliza `--sem-llm` (`0,93 GiB`), `int4` (`3,32 GiB`) ou `Qwen2.5-1.5B openvino/CPU int8` (`3,28 GiB` de commit privado, com poucos programas abertos); evite `torch/CPU fp32` em máquinas de 8 GB.
+
 ## Organização
 
 `infraestrutura/` concentra a configuração de acesso ao Hub e componentes de
