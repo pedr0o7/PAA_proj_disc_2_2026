@@ -61,3 +61,9 @@ Guia rápido para o grupo responder com precisão a perguntas do professor de **
 ### 12. Como avaliar ou demonstrar o sistema sem baixar 35 GB e sem internet na sala?
 
 - **Resposta:** O ZIP de entrega (`< 100 MB`) traz o código completo, os 118 testes unitários e uma amostra curada de **100 livros** (incluindo os 4 livros da demo e os 20 de `avaliacao_dataset.json`) junto ao cache `torch` de 15.251 passagens e embeddings prontos. Para a demo em sala no `--indice-completo` com `HF_HUB_OFFLINE=1`, todos os índices e o IR OpenVINO já ficam em cache local, sem depender de rede.
+
+### 13. Por que o disco guarda tanto `textos.txt` (9,32 GiB) quanto `gutenberg_lexical_v1.sqlite` (23,30 GiB)? Como otimizar isso em produção?
+
+- **Resposta:** O FTS5 padrão guarda tanto o texto integral (`passagens_content`) quanto o índice invertido (`passagens_data`), além de `~17,6%` de inflação do *overlap* (`150/850`), duplicando o conteúdo de `textos.txt`. Em produção há dois caminhos de evolução (com **impacto zero** nas métricas já medidas pelo RAGAS):
+  - **Caminho 1 (extinguir `textos.txt` em produção — `-9,3 GiB`, total `~23,3 GiB`):** esforço baixo, sem reconstruir o `.sqlite`; basta gravar `livros.jsonl` em tabela interna `livros` e remover a checagem obrigatória de `textos.txt` em `IndiceLexical.__init__()` quando `completo = 1`. Web, CLI e `avaliar.py --indice-completo` continuam idênticos, e `textos.txt` fica apenas como artefato de *build* (para `benchmark.py` do zero, `--reconstruir` ou `empacotar_zip.py`).
+  - **Caminho 2 (FTS5 *contentless* `content=''` — `-11 a -12 GiB`, total `~20–21 GiB`):** esforço médio; exige reconstruir o `.sqlite` (mantendo `detail=full` para preservar `buscar_frase()`) e ler os trechos sob demanda em `textos.txt` via `seek` $O(1)$. Complementarmente, o índice `usearch` pode ser persistido em `dtype="f16"` e aberto com `index.view()` (`mmap`) para economizar RAM.
