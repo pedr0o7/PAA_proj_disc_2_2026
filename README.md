@@ -26,7 +26,7 @@ O projeto está em desenvolvimento. Entre as próximas melhorias estão:
 - [x] Interface web de chat com respostas em tempo real e fontes clicáveis
 - [x] Ampliar e melhorar a cobertura do corpus (corpus Project Gutenberg de 10 GB + deduplicação lexical entre edições)
 - [x] Aprimorar a extração e a validação de citações (normalização de formatos, *few-shot* multipassagem `EXEMPLOS_GERACAO` e `_validar_suporte_semantico`)
-- [ ] Concluir avaliação completa com juiz RAGAS (107 testes automatizados e benchmarks comparativos `torch` vs. `openvino` já implementados)
+- [x] Concluir avaliação completa com juiz RAGAS (`avaliar.py --q 12 --indice-completo`, 118 testes automatizados e benchmarks comparativos `torch` vs. `openvino` implementados)
 
 ## 💻 Pré-requisitos
 
@@ -126,6 +126,32 @@ Quando o backend `openvino` for usado no LLM local, `LLM_QUANTIZACAO=auto` prior
 ```powershell
 python -m infraestrutura.aceleracao --exportar-llm HuggingFaceTB/SmolLM2-1.7B-Instruct --quant int8
 ```
+
+#### Modelo OpenVINO IR pré-exportado (sem `uv` e sem reconversão)
+
+Para testar localmente **sem instalar `uv`** e pulando todo o pipeline pesado de preparação em `exportar_llm_openvino()` (sem baixar os pesos originais FP16/BF16 de ~3 GB do Hugging Face e sem a carga pesada de CPU e RAM da conversão PyTorch → OpenVINO IR e quantização `int8` via NNCF), utilize a pasta pré-exportada disponível no Google Drive:
+
+- **Pasta no Google Drive (`cache_indice/ov_Qwen_Qwen2.5-1.5B-Instruct_int8_ff36b9d256/`):** <https://drive.google.com/drive/folders/1q8n85VgS4NsVNPSgO-2emMMDIa23WSGl>
+
+1. Baixe a pasta `ov_Qwen_Qwen2.5-1.5B-Instruct_int8_ff36b9d256/` para `busca/cache_indice/ov_Qwen_Qwen2.5-1.5B-Instruct_int8_ff36b9d256/`.
+2. Instale apenas as dependências de aceleração:
+
+   ```powershell
+   python -m pip install -r busca\requirements-aceleracao.txt
+   ```
+
+3. Configure `LLM_MODEL=Qwen/Qwen2.5-1.5B-Instruct` no `.env` (ou passe `--llm Qwen/Qwen2.5-1.5B-Instruct` na CLI/servidor).
+
+Com o cache no lugar, o sistema pula a exportação e permite execução 100% offline (`HF_HUB_OFFLINE=1`). Na primeira carga em GPU, ocorre apenas a compilação rápida de kernels para o driver local (alguns segundos).
+
+**Quando esta opção se aplica (compatibilidade de hardware):**
+
+- **GPU Intel integrada ou dedicada** (Iris Xe, UHD Graphics, Intel Arc): selecionada automaticamente no modo `auto` (`openvino/GPU int8`).
+- **CPU Intel** (sem GPU Intel ou com `DISPOSITIVO_IA=CPU`): selecionada automaticamente no modo `auto` (`openvino/CPU int8`).
+- **CPU AMD ou ARM (ex.: Apple Silicon):** também reutiliza a mesma pasta pronta em CPU, mas exige definir `LLM_BACKEND=openvino` (e opcionalmente `DISPOSITIVO_IA=CPU`) no `.env`, pois o modo `auto` só seleciona `openvino` automaticamente em CPUs Intel.
+- **GPUs NVIDIA (CUDA) e AMD (ROCm/DirectML):** o plugin `GPU` do OpenVINO não acelera nessas placas; para aceleração em GPU NVIDIA ou AMD, use `torch` (CUDA) ou `onnx` (DirectML/ROCm), que não leem a pasta `ov_*` (ainda sendo possível usar a pasta `ov_*` em CPU com `LLM_BACKEND=openvino` e `DISPOSITIVO_IA=CPU`).
+
+> **Requisitos de RAM medidos:** em **16 GB de RAM**, todos os modos rodam com folga (pico de `4,27–4,53 GiB` em `Qwen2.5-1.5B int8`). Em **8 GB de RAM**, usar a pasta IR pronta do Drive evita a conversão pesada via `uv` e viabiliza `--sem-llm` (`0,93 GiB`), `int4` (`3,32 GiB`) ou `Qwen2.5-1.5B openvino/CPU int8` (`3,28 GiB` de commit privado, com poucos programas abertos); evite `torch/CPU fp32` em máquinas de 8 GB.
 
 ## Organização
 
@@ -356,6 +382,7 @@ py -3.12 -m unittest discover -s frontend -p "test_*.py" -v
 - [Documentação técnica](Documentacao.md)
 - [Coleta de dados](dados/README.md)
 - [Histórico da migração do Hugging Face](busca/MIGRACAO_HUGGING_FACE.md)
+- [Roteiro da apresentação e demo](apresentacao/ROTEIRO_APRESENTACAO.md) ([perguntas de arguição](apresentacao/PERGUNTAS_ARGUICAO.md) e [links do Drive](apresentacao/LINK_BANCO_COMPLETO.md))
 
 ## 📫 Contribuindo
 
