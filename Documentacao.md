@@ -1,6 +1,8 @@
 # Documentação Técnica - Projeto PAA: Sistema RAG com LLM Local
 
-**Data**: 2026-11-28**Versão**: 2.3**Status**: ✅ Documentação Completa
+**Data**: 2026-11-28
+**Versão**: 2.3**
+Status**: ✅ Documentação Completa
 
 > **Referências complementares:** para instruções de instalação, configuração do `.env` e execução passo a passo, consulte [README.md](README.md); para o histórico da migração dos repositórios no Hugging Face, consulte [busca/MIGRACAO_HUGGING_FACE.md](busca/MIGRACAO_HUGGING_FACE.md).
 

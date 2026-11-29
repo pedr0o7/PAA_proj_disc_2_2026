@@ -168,6 +168,18 @@ def avaliar_ragas(sistema, itens, resultados, juiz):
            {c: int(df[c].isna().sum()) for c in colunas}
 
 
+def _caminho_portavel(caminho):
+    """Retorna o caminho relativo à raiz do repositório (POSIX) ou apenas o nome se externo."""
+    if not caminho:
+        return None
+    p = Path(caminho).resolve()
+    raiz = Path(__file__).resolve().parent.parent
+    try:
+        return p.relative_to(raiz).as_posix()
+    except ValueError:
+        return p.name
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--q", type=int, default=30, help="perguntas avaliadas")
@@ -192,7 +204,7 @@ def main():
         print(f"{i}/{len(itens)} {resultados[-1]['tempo_total']:.1f}s", flush=True)
 
     saida = {"llm": a.llm, "k": a.k, "min_sim": a.min_sim,
-             "indice_completo": str(a.indice_completo) if a.indice_completo else None,
+             "indice_completo": _caminho_portavel(a.indice_completo),
              "execucao": getattr(sistema, "config_execucao", None),
              "perguntas": len(itens), "proprias": metricas_proprias(itens, resultados),
              "tempo_s": metricas_tempo(resultados)}
