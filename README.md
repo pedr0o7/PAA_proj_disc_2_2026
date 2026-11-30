@@ -379,10 +379,56 @@ py -3.12 -m unittest discover -s frontend -p "test_*.py" -v
 
 ## 📚 Documentação
 
-- [Documentação técnica](Documentacao.md)
+O projeto possui uma documentação técnica complementar que utiliza **MkDocs** e o tema **Material for MkDocs**. Ela organiza informações sobre a arquitetura, os componentes, a configuração, a utilização e as avaliações do sistema.
+
+### Acessando a documentação localmente
+
+Para visualizar a documentação no navegador, siga os passos abaixo a partir da raiz do repositório.
+
+**1. Criar e ativar o ambiente virtual:**
+
+Linux e macOS:
+
+```bash
+python3 -m venv .venv-docs
+source .venv-docs/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3.12 -m venv .venv-docs
+.venv-docs\Scripts\Activate.ps1
+```
+
+**2. Instalar as dependências:**
+
+```bash
+pip install mkdocs-material
+```
+
+**3. Iniciar o servidor de documentação:**
+
+```bash
+mkdocs serve
+```
+
+**4. Acessar no navegador:**
+
+```text
+http://127.0.0.1:8000
+```
+
+O servidor atualiza a documentação automaticamente quando os arquivos Markdown são modificados. Para encerrá-lo, pressione `Ctrl+C` no terminal.
+
+### Links e arquivos complementares
+
+- [Documentação técnica original](Documentacao.md)
 - [Coleta de dados](dados/README.md)
 - [Histórico da migração do Hugging Face](busca/MIGRACAO_HUGGING_FACE.md)
-- [Roteiro da apresentação e demo](apresentacao/ROTEIRO_APRESENTACAO.md) ([perguntas de arguição](apresentacao/PERGUNTAS_ARGUICAO.md) e [links do Drive](apresentacao/LINK_BANCO_COMPLETO.md))
+- [Roteiro da apresentação e demo](apresentacao/ROTEIRO_APRESENTACAO.md)
+- [Perguntas de arguição](apresentacao/PERGUNTAS_ARGUICAO.md)
+- [Links do banco completo](apresentacao/LINK_BANCO_COMPLETO.md)
 
 ## 📫 Contribuindo
 
