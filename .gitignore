@@ -9,7 +9,6 @@ busca/cache_indice/
 
 # Dados coletados (Project Gutenberg) e caches
 cache_gutenberg/
-gutenberg_10gb/
 # Dados locais da fase anterior (Wikipédia)
 cache_ingles/
 wikipedia_en_10gb/

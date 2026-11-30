@@ -10,7 +10,7 @@
   <img src="assets/logo-cic-unb.png" alt="Logo do CIC/UnB" width="220">
 </p>
 
-> Projeto acadêmico que implementa um sistema de Retrieval-Augmented Generation (RAG) para responder perguntas sobre literatura, com base em passagens de livros em inglês de domínio público do Project Gutenberg (corpus de pelo menos 10 GB de texto). O sistema combina busca híbrida — semântica e por palavras-chave — com um modelo de linguagem executado localmente, apresentando as fontes recuperadas (livro, autor e link).
+> Projeto acadêmico que implementa um sistema de Retrieval-Augmented Generation (RAG) para responder perguntas sobre literatura, com base em passagens de livros em inglês de domínio público do Project Gutenberg. A branch `entrega-compacta-100mb` contém uma amostra pronta de aproximadamente 76 MiB (abaixo do limite de 100 MB), enquanto a `main` preserva a configuração e os resultados do corpus experimental completo. O sistema combina busca híbrida — semântica e por palavras-chave — com um modelo de linguagem executado localmente, apresentando as fontes recuperadas (livro, autor e link).
 
 ## Ajustes e melhorias
 
@@ -24,7 +24,7 @@ O projeto está em desenvolvimento. Entre as próximas melhorias estão:
 - [x] Rejeitar respostas que não citam uma passagem recuperada
 - [x] Aprimorar a validação semântica de citações
 - [x] Interface web de chat com respostas em tempo real e fontes clicáveis
-- [x] Ampliar e melhorar a cobertura do corpus (corpus Project Gutenberg de 10 GB + deduplicação lexical entre edições)
+- [x] Ampliar e melhorar a cobertura do corpus experimental (corpus Project Gutenberg de 10 GB + deduplicação lexical entre edições); a entrega usa uma amostra compacta
 - [x] Aprimorar a extração e a validação de citações (normalização de formatos, *few-shot* multipassagem `EXEMPLOS_GERACAO` e `_validar_suporte_semantico`)
 - [ ] Concluir avaliação completa com juiz RAGAS (107 testes automatizados e benchmarks comparativos `torch` vs. `openvino` já implementados)
 
@@ -35,7 +35,7 @@ Antes de começar, verifique se você tem:
 - Python 3.12.
 - Windows 11, sistema usado nos testes do projeto. Linux e macOS podem funcionar, mas não foram validados.
 - Conexão com a internet para baixar os dados e os modelos do Hugging Face.
-- Cerca de 25 GB livres em disco (download de até ~11 GB, texto extraído de 10 GB e índice) e memória suficiente para o índice e o modelo local.
+- Espaço suficiente para o corpus incluído (aproximadamente 76 MiB), dependências e modelos locais.
 - Familiaridade básica com terminal e ambientes virtuais Python.
 
 ## 🚀 Instalando
@@ -62,12 +62,12 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### Coletar o corpus
+### Coletar o corpus novamente (opcional)
 
-Antes da primeira consulta, baixe os livros (a partir da raiz do projeto; veja [dados/README.md](dados/README.md)):
+O corpus compacto de entrega já está incluído. Para recriá-lo a partir do dataset, execute na raiz:
 
 ```powershell
-python dados\coletar_gutenberg.py --contato "seu-email@exemplo.com"
+python dados\coletar_gutenberg.py --contato "seu-email@exemplo.com" --limpar-parquets
 ```
 
 Na primeira consulta, o programa escolhe até 20.000 passagens, calcula os embeddings (cerca de 20 minutos em CPU, dependendo da máquina) e baixa os modelos necessários. O cache é reutilizado nas consultas seguintes.
@@ -186,7 +186,7 @@ Exemplo com mais passagens:
 python consultar.py --n 50000 --k 5 -p "Who is Captain Ahab?"
 ```
 
-O índice contém uma passagem de cada livro amostrado (o embedding dos 10 GB inteiros não é viável em CPU). Se nenhuma passagem passar o limiar ou o modelo não citar uma passagem válida, a resposta será "contexto insuficiente". O sistema aplica validação sintática (`validar_citacoes`) e verificação automática de suporte semântico mínimo (`_validar_suporte_semantico`, limiar cosseno `0.30`); ainda assim, essa heurística de similaridade não substitui verificação factual humana.
+O índice contém uma passagem de cada livro amostrado. Na branch de entrega, a fonte local é a amostra compacta incluída. Se nenhuma passagem passar o limiar ou o modelo não citar uma passagem válida, a resposta será "contexto insuficiente". O sistema aplica validação sintática (`validar_citacoes`) e verificação automática de suporte semântico mínimo (`_validar_suporte_semantico`, limiar cosseno `0.30`); ainda assim, essa heurística de similaridade não substitui verificação factual humana.
 
 ### Busca experimental em todo o corpus
 
@@ -196,7 +196,7 @@ Para indexar os livros coletados em passagens sobrepostas, execute uma vez na pa
 python indice_lexical.py
 ```
 
-O índice SQLite é salvo em `cache_indice\gutenberg_lexical_v1.sqlite`. A construção lê os 10 GB,
+O índice SQLite é salvo em `cache_indice\gutenberg_lexical_v1.sqlite`. A construção lê o corpus compacto,
 pode demorar bastante e necessita de espaço adicional em disco. Se interrompida, execute o mesmo
 comando para retomá-la; um índice incompleto não é usado para consultas. Se o corpus mudar, crie
 um novo índice em outro caminho com `--indice CAMINHO` ou use `--reconstruir` para apagar o índice

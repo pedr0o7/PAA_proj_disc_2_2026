@@ -1,14 +1,14 @@
-# Coleta de dados: livros do Project Gutenberg
+# Coleta de dados para a entrega compacta
 
 O tema do projeto é **literatura**. O corpus são livros em inglês de domínio público do
 [Project Gutenberg](https://www.gutenberg.org/), obtidos do dataset
 [`sedthh/gutenberg_english`](https://huggingface.co/datasets/sedthh/gutenberg_english) no Hugging Face
-(48.284 livros, cerca de 18 GB de texto; download de 10,7 GB em 37 arquivos Parquet). O cabeçalho e o rodapé de
+(48.284 livros, cerca de 18 GB de texto; 37 arquivos Parquet). O cabeçalho e o rodapé de
 licença do Gutenberg já foram removidos pelo dataset, e cada livro traz metadados (id, título, autores).
 
-`coletar_gutenberg.py` baixa os arquivos na ordem, com verificação de tamanho e SHA-256, e para assim que a soma
-do texto atinge a meta de 10 GB decimais (10.000.000.000 bytes). Isso exige cerca de 21 dos 37 arquivos
-(aproximadamente 6 GB de download).
+Nesta branch de entrega, `coletar_gutenberg.py` baixa apenas o necessário para compor uma amostra de
+80.000.000 bytes de texto, sem ultrapassar o limite total solicitado de 100 MB. A amostra já reduzida está
+incluída em `dados\gutenberg_10gb` e não precisa ser baixada novamente para executar o projeto.
 
 ## Executar
 
@@ -19,11 +19,12 @@ python -m pip install -r dados\requirements.txt
 python dados\coletar_gutenberg.py --contato "seu-email@exemplo.com"
 ```
 
-Substitua o contato por um endereço real, usado no `User-Agent` das requisições. Reserve cerca de 25 GB livres.
+Substitua o contato por um endereço real, usado no `User-Agent` das requisições. Essa coleta compacta requer
+bem menos espaço do que a coleta completa usada na versão experimental.
 Se o download for interrompido, execute o mesmo comando: o arquivo parcial (`.part`) é retomado. Se ele estiver
 corrompido, apague apenas esse `.part`.
 
-Opções: `--meta` (bytes de texto, padrão 10.000.000.000), `--cache` (padrão `dados\cache_gutenberg`),
+Opções: `--meta` (bytes de texto, padrão 80.000.000), `--cache` (padrão `dados\cache_gutenberg`),
 `--saida` (padrão `dados\gutenberg_10gb`; é sobrescrita a cada execução) e `--limpar-parquets`
 (remove automaticamente os arquivos `.parquet` de `--cache` após atingir a meta).
 
@@ -36,7 +37,8 @@ Opções: `--meta` (bytes de texto, padrão 10.000.000.000), `--cache` (padrão 
   verdadeiro. Os livros são deduplicados por `id`, e o último livro é gravado inteiro, então o total pode
   ultrapassar levemente a meta.
 
-Esses dados e o cache não são versionados (veja `.gitignore`).
+O corpus compacto é incluído nesta branch de entrega. O cache de downloads `dados\cache_gutenberg` continua
+ignorado; não deve ser adicionado ao ZIP.
 
 ## Testes
 

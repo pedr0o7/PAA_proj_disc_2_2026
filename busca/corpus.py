@@ -1,6 +1,6 @@
 """Passagens de livros do Project Gutenberg com título/autor/URL de origem (necessários para citar as fontes).
 
-Lê dados/gutenberg_10gb (gerado por dados/coletar_gutenberg.py): livros.jsonl indica onde cada livro está em
+Lê a amostra de entrega em dados/gutenberg_10gb (gerada por dados/coletar_gutenberg.py): livros.jsonl indica onde cada livro está em
 textos.txt. Sorteia livros e, de cada um, alguns parágrafos de prosa, mantendo {texto, titulo, autores, url, id}.
 """
 import json

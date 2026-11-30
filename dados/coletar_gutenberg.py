@@ -1,6 +1,6 @@
-"""Coleta livros em inglês do Project Gutenberg (dataset sedthh/gutenberg_english) até somar META bytes de texto.
+"""Coleta uma amostra compacta de livros do Project Gutenberg até somar META bytes de texto.
 
-Saída (dados/gutenberg_10gb):
+Saída da entrega (dados/gutenberg_10gb):
   textos.txt     livros em UTF-8, cada um seguido de uma linha em branco
   livros.jsonl   um livro por linha: id, titulo, autores, url, deslocamento e bytes dentro de textos.txt
   relatorio.json totais e se a meta foi atingida
@@ -19,7 +19,7 @@ REPOSITORIO = "sedthh/gutenberg_english"
 BASE_HF = f"https://huggingface.co/datasets/{REPOSITORIO}/resolve/main/"
 API_ARQUIVOS = f"https://huggingface.co/api/datasets/{REPOSITORIO}/tree/main/data?limit=100"
 URL_LIVRO = "https://www.gutenberg.org/ebooks/{}"
-META = 10_000_000_000
+META = 80_000_000
 CACHE = RAIZ / "cache_gutenberg"
 SAIDA = RAIZ / "gutenberg_10gb"
 ARQUIVO = re.compile(r"train-\d{5}-of-\d{5}-[0-9a-f]+\.parquet")
@@ -177,7 +177,8 @@ def coletar(contato, cache=CACHE, saida=SAIDA, meta=META, limpar_parquets=False)
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--contato", required=True, help="Contato para o User-Agent.")
-    ap.add_argument("--meta", type=int, default=META, help="Bytes de texto a coletar (padrão: 10 GB decimais).")
+    ap.add_argument("--meta", type=int, default=META,
+                    help="Bytes de texto a coletar (padrão: 80 MB decimais).")
     ap.add_argument("--cache", type=Path, default=CACHE)
     ap.add_argument("--saida", type=Path, default=SAIDA)
     ap.add_argument("--limpar-parquets", action="store_true",

@@ -89,7 +89,7 @@
 ### Processamento de Dados
 - **Origem**: Project Gutenberg (dataset `sedthh/gutenberg_english`, livros em inglês de domínio público)
 - **Formato**: Arquivos Parquet (colunas TEXT, SOURCE, METADATA)
-- **Cache local**: dados/cache_gutenberg/ para downloads; dados/gutenberg_10gb/ para o texto extraído
+- **Dados de entrega**: `dados/gutenberg_10gb/` contém a amostra compacta; `dados/cache_gutenberg/` é apenas cache
 
 ---
 
@@ -98,7 +98,7 @@
 ### Tema: **Literatura e livros (Project Gutenberg) com RAG e LLM Local**
 
 **Propósito**: Responder perguntas sobre livros usando:
-1. Busca híbrida em um corpus de livros de domínio público (>= 10 GB de texto)
+1. Busca híbrida em um corpus de livros de domínio público (aproximadamente 76 MiB nesta branch de entrega)
 2. Geração de respostas por LLM local
 3. Citação de fontes utilizadas
 
