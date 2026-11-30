@@ -1,0 +1,63 @@
+
+site_name: Sistema RAG - Project Gutenberg
+site_description: Documentação técnica do sistema RAG com LLM local
+site_author: Equipe do projeto
+
+theme:
+  name: material
+  language: pt-BR
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Início: index.md
+
+  - Arquitetura:
+      - Visão geral: arquitetura/visao-geral.md
+      - Fluxo RAG: arquitetura/fluxo-rag.md
+      - Estrutura: arquitetura/estrutura.md
+
+  - Componentes:
+      - Coleta de dados: componentes/coleta-dados.md
+      - Processamento: componentes/processamento.md
+      - Busca híbrida: componentes/busca-hibrida.md
+      - Embeddings: componentes/embeddings.md
+      - LLM: componentes/llm.md
+      - Interface web: componentes/frontend.md
+      - Corpus e passagens: componentes/corpus-e-passagens.md
+      - Busca semântica: componentes/busca-semantica.md
+      - Índice lexical: componentes/indice-lexical.md
+      - Geração e citações: componentes/geracao-e-citacoes.md
+
+  - Configuração:
+      - Instalação: configuracao/instalacao.md
+      - Ambiente: configuracao/ambiente.md
+      - Aceleração: configuracao/aceleracao.md
+
+  - Utilização:
+      - Terminal: utilizacao/terminal.md
+      - Interface web: utilizacao/interface-web.md
+
+  - Avaliações:
+      - Testes: avaliacoes/testes.md
+      - Benchmarks: avaliacoes/benchmarks.md
+
+  - Desenvolvimento:
+      - Tarefas futuras: desenvolvimento/tarefas-futuras.md
